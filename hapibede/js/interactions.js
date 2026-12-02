@@ -11,7 +11,7 @@ export function bindInteractions({ state, camera, animations, letter, book }) {
   const hudBtnBook = document.getElementById('hud-btn-book');
   const hudBtnMusic = document.getElementById('hud-btn-music');
 
-const updateMusicButton = (playing) => {
+  const updateMusicButton = (playing) => {
     if (!hudBtnMusic) return;
     hudBtnMusic.setAttribute('aria-pressed', String(playing));
     hudBtnMusic.textContent = playing ? 'Ambient Chime: On' : 'Ambient Chime: Off';
@@ -56,5 +56,15 @@ const updateMusicButton = (playing) => {
       updateMusicButton(playing);
     });
   }
+
+  // Global Keyboard Navigation (Escape to close, ArrowLeft/Right inside Book)
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (state.activeModal === 'letter') letter.closeLetter();
+      else if (state.activeModal === 'book') book.closeBook();
+    } else if (state.activeModal === 'book') {
+      if (event.key === 'ArrowRight') book.nextPage();
+      else if (event.key === 'ArrowLeft') book.prevPage();
+    }
   });
 }
