@@ -11,12 +11,23 @@ export function bindInteractions({ state, camera, animations, letter, book }) {
   const hudBtnBook = document.getElementById('hud-btn-book');
   const hudBtnMusic = document.getElementById('hud-btn-music');
 
-  const chime = createAmbientChime();
+const updateMusicButton = (playing) => {
+    if (!hudBtnMusic) return;
+    hudBtnMusic.setAttribute('aria-pressed', String(playing));
+    hudBtnMusic.textContent = playing ? 'Ambient Chime: On' : 'Ambient Chime: Off';
+  };
+
+  const chime = createAmbientChime(updateMusicButton);
+  updateMusicButton(chime.isPlaying());
 
   if (btnOpenDesk) {
     btnOpenDesk.addEventListener('click', async () => {
       if (state.isTransitioning || state.deskReady) return;
       state.isTransitioning = true;
+      // Trigger playback synchronously inside user click so hosted HTTPS browsers allow audio
+      if (!chime.isUserMuted()) {
+        chime.start();
+      }
       await animations.revealDeskSequence(camera);
       state.deskReady = true;
       state.isTransitioning = false;
@@ -40,21 +51,10 @@ export function bindInteractions({ state, camera, animations, letter, book }) {
   if (hudBtnBook) hudBtnBook.addEventListener('click', handleOpenBook);
 
   if (hudBtnMusic) {
-    hudBtnMusic.addEventListener('click', () => {
-      const playing = chime.toggle();
-      hudBtnMusic.setAttribute('aria-pressed', String(playing));
-      hudBtnMusic.textContent = playing ? 'Ambient Chime: On' : 'Ambient Chime: Off';
+    hudBtnMusic.addEventListener('click', async () => {
+      const playing = await chime.toggle();
+      updateMusicButton(playing);
     });
   }
-
-  // Global Keyboard Navigation (Escape to close, ArrowLeft/Right inside Book)
-  window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      if (state.activeModal === 'letter') letter.closeLetter();
-      else if (state.activeModal === 'book') book.closeBook();
-    } else if (state.activeModal === 'book') {
-      if (event.key === 'ArrowRight') book.nextPage();
-      else if (event.key === 'ArrowLeft') book.prevPage();
-    }
   });
 }
