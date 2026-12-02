@@ -130,12 +130,6 @@ export function createAnimationsController() {
 }
 
 /**
- * Gentle Web Audio API Music-Box Chime (No external audio files required)
- */
-/**
- * Ambient Background Music from Local Assets
- */
-/**
  * Ambient Background Music from Local Assets
  */
 export function createAmbientChime(onStateChange) {
@@ -202,10 +196,4 @@ export function createAmbientChime(onStateChange) {
     isPlaying: () => !audio.paused,
     isUserMuted: () => userMuted,
   };
-}
-
-  // Musik otomatis aktif saat website dibuka
-  start();
-
-  return { toggle, stop };
 }
