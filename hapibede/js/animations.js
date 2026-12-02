@@ -135,33 +135,74 @@ export function createAnimationsController() {
 /**
  * Ambient Background Music from Local Assets
  */
-export function createAmbientChime() {
-  const audio = new Audio('musik.mp3');
+/**
+ * Ambient Background Music from Local Assets
+ */
+export function createAmbientChime(onStateChange) {
+  const audio = new Audio('./musik.mp3');
 
   audio.loop = true;
+  audio.preload = 'auto';
   audio.volume = 0.35;
 
-  function start() {
-    audio.play().catch((error) => {
-      console.warn('Audio gagal diputar:', error);
-    });
+  let userMuted = false;
 
-    return true;
+  const notify = () => {
+    if (typeof onStateChange === 'function') {
+      onStateChange(!audio.paused);
+    }
+  };
+
+  audio.addEventListener('play', notify);
+  audio.addEventListener('playing', notify);
+  audio.addEventListener('pause', notify);
+  audio.addEventListener('ended', notify);
+
+  async function start() {
+    if (userMuted) return false;
+    if (!audio.paused) {
+      notify();
+      return true;
+    }
+
+    try {
+      await audio.play();
+      notify();
+      return true;
+    } catch (error) {
+      console.warn('Audio gagal diputar:', error);
+      notify();
+      return false;
+    }
   }
 
   function stop() {
     audio.pause();
+    notify();
   }
 
-    function toggle() {
+  async function toggle() {
     if (!audio.paused) {
+      userMuted = true;
       stop();
       return false;
     }
 
-    start();
-    return true;
+    userMuted = false;
+    return start();
   }
+
+  // Coba putar otomatis saat website dibuka; jika diblokir browser, akan diputar saat tombol masuk diklik
+  start();
+
+  return {
+    start,
+    toggle,
+    stop,
+    isPlaying: () => !audio.paused,
+    isUserMuted: () => userMuted,
+  };
+}
 
   // Musik otomatis aktif saat website dibuka
   start();
