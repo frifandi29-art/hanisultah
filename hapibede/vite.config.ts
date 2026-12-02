@@ -20,6 +20,7 @@ export default defineConfig(() => {
           const foldersToCopy = [
             ['assets', 'assets'],
             ['js/vendor', 'js/vendor'],
+            ['musik.mp3', 'musik.mp3'],
           ];
           for (const [srcRel, destRel] of foldersToCopy) {
             const srcPath = path.resolve(__dirname, srcRel);
@@ -37,6 +38,9 @@ export default defineConfig(() => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
